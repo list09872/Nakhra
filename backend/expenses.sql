@@ -1,0 +1,8 @@
+CREATE TABLE expenses (
+  id SERIAL PRIMARY KEY,
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  category VARCHAR(60) NOT NULL,
+  amount NUMERIC(10,2) NOT NULL,
+  note TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);

@@ -1,0 +1,1 @@
+for db -p 4478 -pp "Asthana5$"
