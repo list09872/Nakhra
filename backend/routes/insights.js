@@ -6,7 +6,6 @@ const r = Router();
 r.use(auth);
 
 r.get("/summary", async (req, res) => {
-  const id = req.user.id;
 try {
     const id = req.user.id;
 
