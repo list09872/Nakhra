@@ -7,21 +7,52 @@ r.use(auth);
 
 r.get("/summary", async (req, res) => {
   const id = req.user.id;
-//   const sales = await pool.query(
-//     "SELECT COALESCE(SUM(total),0)::float AS v FROM orders WHERE user_id=$1 AND created_at::date=CURRENT_DATE", [id]);
-//   // const exp = await pool.query(
-//   //   "SELECT COALESCE(SUM(amount),0)::float AS v FROM expenses WHERE user_id=$1 AND created_at::date=CURRENT_DATE", [id]);
-//   // const low = await pool.query(
-//   //   `SELECT COUNT(*)::int AS v FROM (
-//   //      SELECT i.id FROM items i LEFT JOIN stock_movements m ON m.item_id=i.id
-//   //      WHERE i.user_id=$1 AND i.is_tracked
-//   //      GROUP BY i.id HAVING COALESCE(SUM(m.quantity),0) <= i.low_stock_limit) t`, [id]);
-//   res.json({
-//     today_sales: sales.rows[0].v,
-//     today_expenses: exp.rows[0].v,
-//     today_profit: sales.rows[0].v - exp.rows[0].v,
-//     low_stock_count: low.rows[0].v,
-//   });
+try {
+    const id = req.user.id;
+
+    const sales = await pool.query(
+      `SELECT COALESCE(SUM(total),0)::float AS v
+       FROM orders
+       WHERE user_id=$1
+       AND created_at::date=CURRENT_DATE`,
+      [id]
+    );
+
+    const exp = await pool.query(
+      `SELECT COALESCE(SUM(amount),0)::float AS v
+       FROM expenses
+       WHERE user_id=$1
+       AND created_at::date=CURRENT_DATE`,
+      [id]
+    );
+
+    const low = await pool.query(
+      `SELECT COUNT(*)::int AS v FROM (
+         SELECT i.id
+         FROM items i
+         LEFT JOIN stock_movements m ON m.item_id=i.id
+         WHERE i.user_id=$1 AND i.is_tracked
+         GROUP BY i.id
+         HAVING COALESCE(SUM(m.quantity),0) <= i.low_stock_limit
+       ) t`,
+      [id]
+    );
+
+    res.json({
+      today_sales: sales.rows[0].v,
+      today_expenses: exp.rows[0].v,
+      today_profit: sales.rows[0].v - exp.rows[0].v,
+      low_stock_count: low.rows[0].v,
+    });
+
+  } catch (error) {
+    console.error("SUMMARY API ERROR:", error);
+
+    res.status(500).json({
+      error: "Failed to fetch dashboard summary",
+      details: error.message,
+    });
+  }
 });
 
 // alerts: tracked items at or below their limit
