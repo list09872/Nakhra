@@ -9,8 +9,8 @@ r.get("/summary", async (req, res) => {
   const id = req.user.id;
   const sales = await pool.query(
     "SELECT COALESCE(SUM(total),0)::float AS v FROM orders WHERE user_id=$1 AND created_at::date=CURRENT_DATE", [id]);
-  const exp = await pool.query(
-    "SELECT COALESCE(SUM(amount),0)::float AS v FROM expenses WHERE user_id=$1 AND created_at::date=CURRENT_DATE", [id]);
+  // const exp = await pool.query(
+  //   "SELECT COALESCE(SUM(amount),0)::float AS v FROM expenses WHERE user_id=$1 AND created_at::date=CURRENT_DATE", [id]);
   const low = await pool.query(
     `SELECT COUNT(*)::int AS v FROM (
        SELECT i.id FROM items i LEFT JOIN stock_movements m ON m.item_id=i.id
