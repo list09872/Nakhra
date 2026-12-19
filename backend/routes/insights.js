@@ -5,8 +5,8 @@ import auth from "../middleware/auth.js";
 const r = Router();
 r.use(auth);
 
-// r.get("/summary", async (req, res) => {
-//   const id = req.user.id;
+r.get("/summary", async (req, res) => {
+  const id = req.user.id;
 //   const sales = await pool.query(
 //     "SELECT COALESCE(SUM(total),0)::float AS v FROM orders WHERE user_id=$1 AND created_at::date=CURRENT_DATE", [id]);
 //   // const exp = await pool.query(
@@ -22,7 +22,7 @@ r.use(auth);
 //     today_profit: sales.rows[0].v - exp.rows[0].v,
 //     low_stock_count: low.rows[0].v,
 //   });
-// });
+});
 
 // alerts: tracked items at or below their limit
 r.get("/alerts", async (req, res) => {
